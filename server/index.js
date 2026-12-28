@@ -3,7 +3,7 @@ import {existsSync, readFileSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {extname, join, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {generateWeeklyDates} from '../src/date.js';
+import {generateWeeklyDates, isWithinOfficeHours} from '../src/date.js';
 import {db} from './db.js';
 
 const distDir = resolve(fileURLToPath(new URL('../dist', import.meta.url)));
@@ -116,6 +116,10 @@ createServer(async (request, response) => {
     const isValidDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date);
     if (!roomId || !owner || !title || !isValidDate || !startTime || !endTime || endTime <= startTime) {
       return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
+    }
+
+    if (!isWithinOfficeHours(startTime, endTime)) {
+      return send(response, 400, {error: 'Chỉ được đặt phòng trong giờ làm việc 08:00–17:00'});
     }
 
     const clashStmt = db.prepare(

@@ -10,6 +10,18 @@ export function addDaysISO(isoDate, days) {
   return new Date(utc).toISOString().slice(0, 10);
 }
 
+const OFFICE_START_MINUTES = 8 * 60;
+const OFFICE_END_MINUTES = 17 * 60;
+
+const toMinutes = (time) => {
+  const [hours, minutes] = String(time).split(':').map(Number);
+  return hours * 60 + minutes;
+};
+
+export function isWithinOfficeHours(startTime, endTime) {
+  return toMinutes(startTime) >= OFFICE_START_MINUTES && toMinutes(endTime) <= OFFICE_END_MINUTES;
+}
+
 export function generateWeeklyDates(startDate, weeks) {
   const dates = [];
   for (let i = 0; i < weeks; i += 1) {
