@@ -1,0 +1,3 @@
+POST /api/bookings status: 400
+body: {"error":"Chỉ được đặt phòng trong giờ làm việc 08:00–17:00"}
+saved matches: 0

@@ -1,0 +1,14 @@
+# Kiểm tra thủ công trên web — đường bị từ chối (office-hours)
+
+- URL: http://localhost:5190 (Vite dev server, proxy /api sang http://localhost:5191)
+- Phòng: Phòng Sen
+- Nội dung: Họp ngoài giờ
+- Ngày: 04/01/2027 (ngày tương lai, nên lý do từ chối chỉ là khung giờ)
+- Từ: 07:00, Đến: 08:00
+- Thao tác: bấm nút "Đặt phòng"
+- Kết quả trên giao diện: dòng `feedback error` hiển thị
+  "Chỉ được đặt phòng trong giờ làm việc 08:00–17:00"; form vẫn giữ dữ liệu vừa nhập.
+- Ảnh chụp: `evidence/web-rejected.png`
+
+Kiểm tra thêm ở tầng API (không qua giao diện): xem `evidence/api-direct-rejected.txt`.
+POST /api/bookings với 07:30–08:30 trả 400, không có bản ghi nào được lưu.
