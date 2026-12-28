@@ -3,11 +3,13 @@ import {existsSync, readFileSync, statSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {extname, join, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {generateWeeklyDates, isWithinOfficeHours} from '../src/date.js';
+import {OFFICE_HOURS, generateWeeklyDates, isWithinOfficeHours} from '../src/date.js';
 import {db} from './db.js';
 
 const distDir = resolve(fileURLToPath(new URL('../dist', import.meta.url)));
 const port = Number(process.env.PORT) || 5191;
+const INVALID_BOOKING_ERROR = 'Thông tin chưa hợp lệ';
+const OFFICE_HOURS_ERROR = `Chỉ được đặt phòng trong giờ làm việc ${OFFICE_HOURS.start}–${OFFICE_HOURS.end}`;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -115,11 +117,11 @@ createServer(async (request, response) => {
 
     const isValidDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date);
     if (!roomId || !owner || !title || !isValidDate || !startTime || !endTime || endTime <= startTime) {
-      return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
+      return send(response, 400, {error: INVALID_BOOKING_ERROR});
     }
 
     if (!isWithinOfficeHours(startTime, endTime)) {
-      return send(response, 400, {error: 'Chỉ được đặt phòng trong giờ làm việc 08:00–17:00'});
+      return send(response, 400, {error: OFFICE_HOURS_ERROR});
     }
 
     const clashStmt = db.prepare(
